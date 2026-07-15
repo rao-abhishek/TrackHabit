@@ -106,31 +106,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
           }
         }
-
-        // Listen for auth state changes
-        const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
-          if (cancelled) return;
-
-          if (session?.user) {
-            setAuth({
-              status: 'authenticated',
-              userId: session.user.id,
-              email: session.user.email ?? null,
-              error: null,
-            });
-          } else {
-            setAuth({
-              status: 'unauthenticated',
-              userId: null,
-              email: null,
-              error: null,
-            });
-          }
-        });
-
-        return () => {
-          subscription.unsubscribe();
-        };
       } catch (err) {
         if (!cancelled) {
           const message = err instanceof Error ? err.message : 'Authentication failed';
@@ -145,9 +120,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     init();
+    
+    let unsubscribe = () => {};
+
+    // Listen for auth state changes if Supabase is configured
+    const client = getSupabaseClient();
+    if (client) {
+      const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+        if (cancelled) return;
+
+        if (session?.user) {
+          setAuth({
+            status: 'authenticated',
+            userId: session.user.id,
+            email: session.user.email ?? null,
+            error: null,
+          });
+        } else {
+          setAuth({
+            status: 'unauthenticated',
+            userId: null,
+            email: null,
+            error: null,
+          });
+        }
+      });
+      unsubscribe = () => subscription.unsubscribe();
+    }
 
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, []);
 
