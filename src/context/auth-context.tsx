@@ -164,7 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (error) {
       setAuth({
-        status: 'error',
+        status: 'unauthenticated',
         userId: null,
         email: null,
         error: { message: error.message, code: 'SIGN_IN_ERROR', status: 401 },
@@ -198,7 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (error) {
       setAuth({
-        status: 'error',
+        status: 'unauthenticated',
         userId: null,
         email: null,
         error: { message: error.message, code: 'SIGN_UP_ERROR', status: 400 },
@@ -206,13 +206,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw error;
     }
 
-    if (data.user) {
+    if (data.user && data.session) {
+      // User created AND session is active (email confirmation disabled)
       setAuth({
         status: 'authenticated',
         userId: data.user.id,
         email: data.user.email ?? null,
         error: null,
       });
+    } else if (data.user && !data.session) {
+      // Email confirmation required — user exists but cannot act yet
+      setAuth({
+        status: 'unauthenticated',
+        userId: null,
+        email: null,
+        error: null,
+      });
+      throw new Error('Account created! Please check your email and click the confirmation link before signing in.');
     }
   }, []);
   const signInWithGoogle = useCallback(async () => {

@@ -20,7 +20,10 @@ export function getSupabaseClient(): SupabaseClient | null {
   initialized = true;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Support both old name (ANON_KEY) and new Supabase dashboard name (PUBLISHABLE_KEY)
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !anonKey || url.trim() === '' || anonKey.trim() === '') {
     supabaseInstance = null;
@@ -52,6 +55,8 @@ export function getSupabaseClient(): SupabaseClient | null {
  */
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   return Boolean(url && anonKey && url.trim() !== '' && anonKey.trim() !== '');
 }

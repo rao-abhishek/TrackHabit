@@ -38,7 +38,14 @@ export class SupabaseDataService implements IDataService {
       .select()
       .single();
 
-    if (error) throw new Error(`Failed to create profile: ${error.message}`);
+    if (error) {
+      // If the profile already exists (DB trigger beat us to it), just fetch it
+      if (error.code === '23505') {
+        const existing = await this.getProfile(userId);
+        if (existing) return existing;
+      }
+      throw new Error(`Failed to create profile: ${error.message}`);
+    }
     return mapProfileRow(data as ProfileRow);
   }
 

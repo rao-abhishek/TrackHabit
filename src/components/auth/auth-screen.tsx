@@ -33,9 +33,15 @@ export function AuthScreen() {
         addToast({ type: 'success', title: 'Welcome Back', message: 'Successfully signed in.' });
       }
     } catch (err) {
-      // The context already sets the error state, but we can also toast it here
       const message = err instanceof Error ? err.message : 'Authentication failed.';
-      addToast({ type: 'error', title: 'Error', message });
+      // Treat email confirmation messages as info, not errors
+      const isConfirmationMessage = message.includes('confirmation link') || message.includes('check your email');
+      addToast({
+        type: isConfirmationMessage ? 'info' : 'error',
+        title: isConfirmationMessage ? 'Check Your Email' : 'Error',
+        message,
+        duration: isConfirmationMessage ? 8000 : 4000,
+      });
     } finally {
       setLoading(false);
     }
